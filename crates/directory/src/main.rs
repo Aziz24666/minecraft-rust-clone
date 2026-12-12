@@ -56,7 +56,6 @@ async fn handle_client(mut stream: TcpStream, registry: Registry) -> std::io::Re
         .find(|(name, _)| name.eq_ignore_ascii_case("content-length"))
         .and_then(|(_, value)| value.trim().parse::<usize>().ok())
         .unwrap_or(0);
-    drop(lines);
     drop(headers);
     if content_length > 4_096 {
         return respond(&mut stream, 413, "Payload Too Large", b"{}").await;
