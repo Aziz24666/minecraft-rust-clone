@@ -7,7 +7,7 @@ use std::{
 };
 
 use rustcraft_core::{
-    initial_mobs, BlockEdit, MobKind, MobState, Packet, PlayerState, Recipe,
+    initial_mobs, BlockEdit, MobKind, MobState, Packet, PlayerState,
     SavedPlayer, SavedWorld, ServerInfo, World, AIR, BLOCK_COUNT, ITEM_APPLE, ITEM_COOKED_MEAT,
     ITEM_RAW_MEAT, MAX_EDITS, MAX_PLAYERS, WORLD_DEPTH, WORLD_HEIGHT, WORLD_WIDTH,
 };
