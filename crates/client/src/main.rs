@@ -650,23 +650,21 @@ fn draw_world(world: &World, player: Vec3) {
             for y in 0..WORLD_HEIGHT as i16 {
                 let block = world.get(x, y, z);
                 if block == AIR { continue; }
-                let exposed = world.get(x + 1, y, z) == AIR
-                    || world.get(x - 1, y, z) == AIR
-                    || world.get(x, y + 1, z) == AIR
-                    || world.get(x, y - 1, z) == AIR
-                    || world.get(x, y, z + 1) == AIR
-                    || world.get(x, y, z - 1) == AIR;
-                if exposed {
-                    draw_cube(
-                        vec3(x as f32 + 0.5, y as f32 + 0.5, z as f32 + 0.5),
-                        Vec3::ONE,
-                        None,
-                        block_color(block),
-                    );
-                }
+                let center = vec3(x as f32 + 0.5, y as f32 + 0.5, z as f32 + 0.5);
+                let color = block_color(block);
+                if world.get(x + 1, y, z) == AIR { draw_cube(center + vec3(0.5, 0.0, 0.0), vec3(0.02, 1.0, 1.0), None, shade(color, 0.82)); }
+                if world.get(x - 1, y, z) == AIR { draw_cube(center - vec3(0.5, 0.0, 0.0), vec3(0.02, 1.0, 1.0), None, shade(color, 0.72)); }
+                if world.get(x, y + 1, z) == AIR { draw_cube(center + vec3(0.0, 0.5, 0.0), vec3(1.0, 0.02, 1.0), None, shade(color, 1.12)); }
+                if world.get(x, y - 1, z) == AIR { draw_cube(center - vec3(0.0, 0.5, 0.0), vec3(1.0, 0.02, 1.0), None, shade(color, 0.56)); }
+                if world.get(x, y, z + 1) == AIR { draw_cube(center + vec3(0.0, 0.0, 0.5), vec3(1.0, 1.0, 0.02), None, shade(color, 0.9)); }
+                if world.get(x, y, z - 1) == AIR { draw_cube(center - vec3(0.0, 0.0, 0.5), vec3(1.0, 1.0, 0.02), None, shade(color, 0.78)); }
             }
         }
     }
+}
+
+fn shade(color: Color, factor: f32) -> Color {
+    Color::new(color.r * factor, color.g * factor, color.b * factor, color.a)
 }
 
 fn block_color(block: u8) -> Color {
