@@ -110,6 +110,7 @@ async fn main() {
     let name = name.chars().take(16).collect::<String>();
     let address = argument_value("--connect").unwrap_or_else(|| "127.0.0.1:25565".to_owned());
     let server = address
+        .as_str()
         .to_socket_addrs()
         .ok()
         .and_then(|mut addresses| addresses.next());
@@ -250,14 +251,16 @@ async fn main() {
             let hit = trace_block(&world, eye, look, REACH);
             if last_edit.elapsed() >= Duration::from_millis(160) {
                 if is_mouse_button_pressed(MouseButton::Left) {
-                    if let (Some(net), Some(hit)) = (&net, hit) {
+                    if let Some(hit) = hit {
                         let edit = BlockEdit { x: hit.x, y: hit.y, z: hit.z, block: AIR };
-                        net.send(&Packet::Edit { edit });
+                        if let Some(net) = &net {
+                            net.send(&Packet::Edit { edit });
+                        }
                         apply_edit(&mut world, edit);
                         last_edit = Instant::now();
                     }
                 } else if is_mouse_button_pressed(MouseButton::Right) {
-                    if let (Some(net), Some(hit)) = (&net, hit) {
+                    if let Some(hit) = hit {
                         let (x, y, z) = hit.previous;
                         if x >= 0 && y >= 0 && z >= 0 {
                             let edit = BlockEdit {
@@ -267,7 +270,9 @@ async fn main() {
                                 block: HOTBAR_BLOCKS[selected],
                             };
                             if !collides_with_block(position, edit) {
-                                net.send(&Packet::Edit { edit });
+                                if let Some(net) = &net {
+                                    net.send(&Packet::Edit { edit });
+                                }
                                 apply_edit(&mut world, edit);
                                 last_edit = Instant::now();
                             }
