@@ -1,0 +1,76 @@
+name: Windows Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    name: Build and publish Windows x64
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build release executables
+        run: cargo build --release --workspace --bins
+
+      - name: Package Windows download
+        shell: pwsh
+        run: |
+          $dist = Join-Path $env:GITHUB_WORKSPACE "dist"
+          $package = Join-Path $dist "package"
+          New-Item -ItemType Directory -Path $package -Force | Out-Null
+
+          Copy-Item "target/release/rustcraft.exe" (Join-Path $package "rustcraft.exe")
+          Copy-Item "target/release/rustcraft-server.exe" (Join-Path $package "rustcraft-server.exe")
+          Copy-Item "target/release/rustcraft-directory.exe" (Join-Path $package "rustcraft-directory.exe")
+
+          @'
+          Rustcraft Windows x64 preview
+
+          QUICK START
+          1. Extract this ZIP to a folder you can write to.
+          2. Double-click rustcraft.exe to start a local single-player world.
+
+          MULTIPLAYER ON ONE LAN
+          Start rustcraft-directory.exe in one terminal:
+            rustcraft-directory.exe --bind 0.0.0.0:27600
+
+          Start rustcraft-server.exe in another terminal, replacing the advertised
+          address with the host PC's LAN IP if other PCs will connect:
+            rustcraft-server.exe --bind 0.0.0.0:25565 --directory 127.0.0.1:27600 --public-address 192.168.1.10:25565 --server-name "My Server"
+
+          Run rustcraft.exe and press M to open the server browser. On a different
+          PC, pass the directory host when launching from PowerShell:
+            .\rustcraft.exe --directory 192.168.1.10:27600 --name Alex
+
+          The server saves the world to rustcraft-world.json beside the server
+          executable. Stop the server with Ctrl+C to save immediately.
+
+          CONTROLS
+          WASD move, mouse look, Space jump, left mouse mine, right mouse place,
+          middle mouse attack, C craft, F eat, M browse servers, Enter chat.
+
+          This is an early prototype. The multiplayer directory is self-hosted.
+          '@ | Set-Content -LiteralPath (Join-Path $package "README-WINDOWS.txt") -Encoding utf8
+
+          Copy-Item (Join-Path $package "rustcraft.exe") (Join-Path $dist "rustcraft-windows-x64.exe")
+          Compress-Archive -Path (Join-Path $package "*") -DestinationPath (Join-Path $dist "Rustcraft-Windows-x64.zip") -CompressionLevel Optimal -Force
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          name: Rustcraft ${{ github.ref_name }}
+          prerelease: true
+          body: |
+            Windows x64 test build. Download `Rustcraft-Windows-x64.zip`, extract it, and run `rustcraft.exe` for a local single-player world. The archive also contains the dedicated server and self-hosted server directory executables with setup instructions.
+          files: |
+            dist/Rustcraft-Windows-x64.zip
+            dist/rustcraft-windows-x64.exe

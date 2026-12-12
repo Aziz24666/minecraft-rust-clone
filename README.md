@@ -20,6 +20,10 @@ This is an evolving game project, not a feature-complete Minecraft replacement. 
 
 Install the stable Rust toolchain from [rustup.rs](https://rustup.rs/).
 
+### Download for Windows
+
+Download the latest **Rustcraft-Windows-x64.zip** from [GitHub Releases](https://github.com/Aziz24666/minecraft-rust-clone/releases), extract it, and run `rustcraft.exe` for a local single-player world. The ZIP also includes the game server and directory executables plus a Windows setup guide. No Rust installation is needed to run the packaged executables.
+
 To make a server list available, start the directory service:
 
 ```sh
