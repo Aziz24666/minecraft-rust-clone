@@ -3,6 +3,7 @@ members = [
     "crates/game-core",
     "crates/client",
     "crates/server",
+    "crates/directory",
 ]
 resolver = "2"
 

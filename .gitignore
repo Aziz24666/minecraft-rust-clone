@@ -1,2 +1,4 @@
 /target
 *.log
+rustcraft-world.json
+rustcraft-world.json.tmp
