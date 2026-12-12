@@ -47,15 +47,17 @@ async fn handle_client(mut stream: TcpStream, registry: Registry) -> std::io::Re
     };
     let headers = String::from_utf8_lossy(&bytes[..header_end]);
     let mut lines = headers.lines();
-    let request = lines.next().unwrap_or_default();
+    let request = lines.next().unwrap_or_default().to_owned();
     let mut parts = request.split_whitespace();
-    let method = parts.next().unwrap_or_default();
-    let path = parts.next().unwrap_or_default();
+    let method = parts.next().unwrap_or_default().to_owned();
+    let path = parts.next().unwrap_or_default().to_owned();
     let content_length = lines
         .filter_map(|line| line.split_once(':'))
         .find(|(name, _)| name.eq_ignore_ascii_case("content-length"))
         .and_then(|(_, value)| value.trim().parse::<usize>().ok())
         .unwrap_or(0);
+    drop(lines);
+    drop(headers);
     if content_length > 4_096 {
         return respond(&mut stream, 413, "Payload Too Large", b"{}").await;
     }
@@ -71,7 +73,7 @@ async fn handle_client(mut stream: TcpStream, registry: Registry) -> std::io::Re
     let body_end = (body_start + content_length).min(bytes.len());
     let body = &bytes[body_start..body_end];
 
-    match (method, path) {
+    match (method.as_str(), path.as_str()) {
         ("GET", "/servers") => {
             let listing = {
                 let mut servers = registry.lock().await;
